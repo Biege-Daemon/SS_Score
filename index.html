@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Situationship Score</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f9f9f8;
+    --surface: #ffffff;
+    --border: #e5e5e3;
+    --text: #1a1a1a;
+    --muted: #6b6b6b;
+    --accent: #1a1a1a;
+    --tag-bg: #f0f0ee;
+    --selected-bg: #1a1a1a;
+    --selected-text: #ffffff;
+    --radius: 12px;
+    --transition: 0.15s ease;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+
+  /* ── Header ── */
+  .header {
+    padding: 48px 20px 32px;
+    text-align: center;
+  }
+  .header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+  }
+  .header p {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  /* ── Tabs ── */
+  .tabs {
+    display: flex;
+    padding: 0 20px;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .tab {
+    flex: 1;
+    padding: 10px 0;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    transition: var(--transition);
+    text-align: center;
+  }
+  .tab.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  /* ── Form panels ── */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ── Section header ── */
+  .section-label {
+    padding: 0 20px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  /* ── Question card ── */
+  .card {
+    margin: 0 16px 12px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 16px;
+  }
+  .card .q-text {
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.45;
+    margin-bottom: 4px;
+  }
+  .card .q-hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 14px;
+    line-height: 1.4;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 13px;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    cursor: pointer;
+    transition: var(--transition);
+    background: var(--bg);
+  }
+  .option:hover { border-color: #bbb; }
+  .option.selected {
+    background: var(--selected-bg);
+    border-color: var(--selected-bg);
+    color: var(--selected-text);
+  }
+  .option-key {
+    font-size: 12px;
+    font-weight: 700;
+    min-width: 16px;
+    margin-top: 1px;
+    opacity: 0.6;
+  }
+  .option.selected .option-key { opacity: 0.6; }
+  .option-text {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  /* ── Env factor ── */
+  .env-card {
+    margin: 0 16px 12px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 16px;
+  }
+  .env-card h3 {
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .env-card p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .env-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .env-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 13px;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    cursor: pointer;
+    transition: var(--transition);
+    background: var(--bg);
+    font-size: 14px;
+  }
+  .env-option:hover { border-color: #bbb; }
+  .env-option.selected {
+    background: var(--selected-bg);
+    border-color: var(--selected-bg);
+    color: #fff;
+  }
+  .env-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.5;
+    flex-shrink: 0;
+  }
+
+  /* ── Calculate button ── */
+  .calc-wrap {
+    padding: 20px 16px 0;
+  }
+  .btn-calc {
+    width: 100%;
+    padding: 15px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    letter-spacing: -0.2px;
+  }
+  .btn-calc:hover { opacity: 0.85; }
+  .btn-calc:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ── Progress indicator ── */
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 0 16px 20px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.3s ease;
+  }
+
+  /* ── Results panel ── */
+  #results { display: none; padding: 0 16px; }
+  #results.show { display: block; }
+
+  .result-header {
+    text-align: center;
+    padding: 32px 0 20px;
+  }
+  .score-display {
+    font-size: 64px;
+    font-weight: 800;
+    letter-spacing: -2px;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .score-label {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .score-desc {
+    font-size: 13px;
+    color: var(--muted);
+    max-width: 280px;
+    margin: 0 auto;
+    line-height: 1.5;
+  }
+
+  .constraint-flag {
+    margin: 12px 0;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: center;
+    background: #fff3cd;
+    color: #856404;
+    border: 1.5px solid #ffc107;
+  }
+  .constraint-flag.fail {
+    background: #fde8e8;
+    color: #c53030;
+    border-color: #e53e3e;
+  }
+
+  /* ── Breakdown ── */
+  .breakdown {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    margin-top: 20px;
+    overflow: hidden;
+  }
+  .breakdown-title {
+    padding: 14px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    border-bottom: 1.5px solid var(--border);
+  }
+  .breakdown-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .breakdown-row:last-child { border-bottom: none; }
+  .brow-label { font-size: 13px; font-weight: 500; flex: 1; }
+  .brow-dim { font-size: 11px; color: var(--muted); }
+  .brow-bar-wrap {
+    flex: 2;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .brow-bar { height: 100%; border-radius: 3px; transition: width 0.5s ease; }
+  .brow-val {
+    font-size: 13px;
+    font-weight: 600;
+    min-width: 32px;
+    text-align: right;
+  }
+  .brow-penalty { color: #e53e3e; }
+
+  .reset-btn {
+    width: 100%;
+    margin-top: 24px;
+    padding: 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    background: transparent;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .reset-btn:hover { border-color: #999; color: var(--text); }
+
+  .person-name-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--tag-bg);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin: 0 20px 16px;
+  }
+
+  .result-persons {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Situationship Score</h1>
+  <p>Fill in both profiles to calculate compatibility</p>
+</div>
+
+<!-- TABS -->
+<div class="tabs" id="tabRow">
+  <button class="tab active" onclick="switchTab(0)">Person X</button>
+  <button class="tab" onclick="switchTab(1)">Person Y</button>
+</div>
+
+<!-- PANELS -->
+<div id="panel0" class="panel active"></div>
+<div id="panel1" class="panel"></div>
+
+<!-- RESULTS -->
+<div id="results"></div>
+
+<script>
+/* ════════════════════════════════════════════
+   DATA
+════════════════════════════════════════════ */
+const SECTIONS = [
+  {
+    id: 'V', label: 'Values Alignment',
+    hint: 'Core moral lens, loyalty, honesty, and relational priorities',
+    questions: [
+      {
+        text: "Your partner does something that seriously hurts you, but they didn't mean it. What matters more?",
+        hint: 'Intent vs impact — core moral lens in relationships',
+        options: [
+          "Intent — if they didn't mean it, I can work through it",
+          "Impact — if it hurt me, it's a big deal regardless",
+          "Depends on how close we are",
+          "I'd brush it off unless it happens again"
+        ],
+        scores: [0.9, 0.6, 0.5, 0.3]
+      },
+      {
+        text: "What's a bigger deal-breaker for you?",
+        hint: 'Honesty vs emotional presence vs priority vs freedom',
+        options: [
+          "Being lied to, even about something small",
+          "Being emotionally distant over time",
+          "Not being prioritised enough",
+          "Feeling controlled or restricted"
+        ],
+        scores: [0.9, 0.6, 0.7, 0.3]
+      },
+      {
+        text: "You're in a relationship but start catching feelings for someone else. What do you do?",
+        hint: 'Loyalty vs honesty vs exploration vs detachment',
+        options: [
+          "Distance myself immediately and protect the relationship",
+          "Be honest about it with my partner",
+          "See where it goes before deciding anything",
+          "It's not that deep unless I act on it"
+        ],
+        scores: [0.9, 0.6, 0.7, 0.4]
+      }
+    ]
+  },
+  {
+    id: 'E', label: 'Emotional Alignment',
+    hint: 'Depth, intensity, and responsiveness of emotional connection',
+    questions: [
+      {
+        text: "When you're going through something heavy, what do you want from your partner?",
+        hint: 'Emotional need: high presence → independence',
+        options: [
+          "Be fully there with me, I need emotional presence",
+          "Support me, but give me space to process",
+          "Distract me and keep things light",
+          "I'd rather deal with it on my own"
+        ],
+        scores: [0.9, 0.8, 0.5, 0.3]
+      },
+      {
+        text: "How do you usually react when your partner gets very emotional?",
+        hint: 'Emotional responsiveness vs discomfort',
+        options: [
+          "I lean in and match their emotional energy",
+          "I stay calm and try to balance things out",
+          "I get uncomfortable but try to handle it",
+          "I pull away or shut down a bit"
+        ],
+        scores: [0.9, 0.8, 0.5, 0.3]
+      },
+      {
+        text: "What kind of emotional dynamic feels right to you?",
+        hint: 'Intensity vs stability vs lightness vs detachment',
+        options: [
+          "Deep, intense, all-in emotional connection",
+          "Stable, calm, low-drama connection",
+          "Fun and light, not too heavy",
+          "Independent, not overly emotional"
+        ],
+        scores: [0.9, 0.8, 0.6, 0.3]
+      }
+    ]
+  },
+  {
+    id: 'C', label: 'Communication Compatibility',
+    hint: 'Conflict style, openness, directness, and expressiveness',
+    questions: [
+      {
+        text: "You're upset about something your partner did. What's your move?",
+        hint: 'Direct vs processed vs indirect vs avoidant',
+        options: [
+          "Say it directly, even if it comes out a bit harsh",
+          "Wait, process it, then bring it up calmly",
+          "Drop hints and hope they get it",
+          "Stay quiet unless it really builds up"
+        ],
+        scores: [0.8, 0.9, 0.5, 0.3]
+      },
+      {
+        text: "Your partner says \"I'm fine\" but clearly isn't. What do you do?",
+        hint: 'Persistent vs balanced vs passive vs reactive',
+        options: [
+          "Push until they open up",
+          "Gently check in and give them space",
+          "Take their word for it",
+          "Mirror it and pull back too"
+        ],
+        scores: [0.7, 0.9, 0.5, 0.3]
+      },
+      {
+        text: "In an argument, what feels most natural to you?",
+        hint: 'Resolution-driven vs regulated vs reactive vs shutdown',
+        options: [
+          "Solve it immediately, I hate unresolved tension",
+          "Take a break and come back later",
+          "Say what I feel in the moment, even if it escalates",
+          "Shut down or disengage"
+        ],
+        scores: [0.8, 0.9, 0.5, 0.2]
+      }
+    ]
+  },
+  {
+    id: 'A', label: 'Attachment Style Fit',
+    hint: 'Anxious / secure / avoidant pattern compatibility',
+    questions: [
+      {
+        text: "When you start liking someone, what's your natural pattern?",
+        hint: 'Anxious → secure → avoidant spectrum',
+        options: [
+          "I get attached pretty quickly and want more time together",
+          "I take it slow but stay consistent",
+          "I enjoy it, but also need my space",
+          "I lose interest if it starts getting too serious"
+        ],
+        scores: [0.6, 0.9, 0.5, 0.2]
+      },
+      {
+        text: "If your partner suddenly becomes less responsive, what's your reaction?",
+        hint: 'Reassurance-seeking vs balanced vs distancing',
+        options: [
+          "I overthink and feel the need to check in more",
+          "I notice it, but give it some time",
+          "I pull back and match their energy",
+          "I detach and focus on myself"
+        ],
+        scores: [0.5, 0.9, 0.6, 0.3]
+      },
+      {
+        text: "What feels most natural in a relationship?",
+        hint: 'Closeness need vs autonomy',
+        options: [
+          "Constant connection and reassurance",
+          "A healthy mix of closeness and independence",
+          "Strong independence with occasional closeness",
+          "Complete freedom, I don't like feeling tied down"
+        ],
+        scores: [0.6, 0.9, 0.5, 0.2]
+      }
+    ]
+  },
+  {
+    id: 'L', label: 'Lifestyle Alignment',
+    hint: 'Daily rhythms, social energy, structure, and personal habits',
+    questions: [
+      {
+        text: "What does your ideal weekend look like?",
+        hint: 'Social energy + structure',
+        options: [
+          "Going out, socialising, doing something exciting",
+          "A mix of plans and chill time",
+          "Mostly staying in, low-key and relaxed",
+          "Completely unplanned, I decide in the moment"
+        ],
+        scores: [0.7, 0.9, 0.6, 0.5]
+      },
+      {
+        text: "How do you usually manage your time?",
+        hint: 'Structured vs spontaneous lifestyle',
+        options: [
+          "I like having a plan and sticking to it",
+          "I loosely plan but stay flexible",
+          "I go with the flow most of the time",
+          "I'm pretty spontaneous, plans feel restrictive"
+        ],
+        scores: [0.9, 0.8, 0.6, 0.5]
+      },
+      {
+        text: "When it comes to your daily life, what matters most?",
+        hint: 'Productivity vs balance vs comfort vs freedom',
+        options: [
+          "Staying productive and making the most of my time",
+          "Keeping a healthy balance between work and life",
+          "Being comfortable and stress-free",
+          "Freedom to do whatever I feel like"
+        ],
+        scores: [0.9, 0.8, 0.6, 0.5]
+      }
+    ]
+  },
+  {
+    id: 'G', label: 'Growth & Ambition',
+    hint: 'Drive, long-term direction, and tolerance of ambition gaps',
+    questions: [
+      {
+        text: "Which line sounds most like you right now?",
+        hint: 'High ambition → low ambition spectrum',
+        options: [
+          "I'm chasing something big, I want to be at the top",
+          "I want to grow steadily and build something solid",
+          "I'm figuring things out, no fixed path yet",
+          "I'm not really focused on growth, just living life"
+        ],
+        scores: [0.9, 0.8, 0.6, 0.3]
+      },
+      {
+        text: "How do you feel about your partner being more ambitious than you?",
+        hint: 'Ambition compatibility tolerance',
+        options: [
+          "I love it, I want someone equally or more driven",
+          "It's fine as long as we support each other",
+          "It might create some pressure or distance",
+          "I wouldn't like it, it'd feel mismatched"
+        ],
+        scores: [0.9, 0.8, 0.5, 0.3]
+      },
+      {
+        text: "What matters more to you long-term?",
+        hint: 'Drive vs comfort vs freedom',
+        options: [
+          "Building something impactful or successful",
+          "Having stability and a comfortable life",
+          "Enjoying life without too much pressure",
+          "Freedom over any long-term grind"
+        ],
+        scores: [0.9, 0.8, 0.6, 0.4]
+      }
+    ]
+  },
+  {
+    id: 'I', label: 'Intimacy Compatibility',
+    hint: 'Physical closeness, affection style, and chemistry preference',
+    questions: [
+      {
+        text: "You're with your partner in public. What feels natural?",
+        hint: 'Comfort expressing intimacy outwardly',
+        options: [
+          "I don't care — I'll hold, hug, kiss. I like showing it",
+          "Subtle affection only, I keep it low-key",
+          "I avoid PDA, I prefer keeping it private",
+          "Depends on the vibe, I switch up"
+        ],
+        scores: [0.9, 0.7, 0.4, 0.6]
+      },
+      {
+        text: "Your partner wants more physical closeness than you're used to. What's your reaction?",
+        hint: 'Comfort with receiving intimacy + personal boundaries',
+        options: [
+          "I lean into it, I enjoy that energy",
+          "I ease into it over time",
+          "I get a bit uncomfortable, I need space",
+          "I pull back if it feels too much"
+        ],
+        scores: [0.9, 0.7, 0.5, 0.3]
+      },
+      {
+        text: "What kind of chemistry keeps you hooked?",
+        hint: 'Preferred intimacy intensity',
+        options: [
+          "Intense, hard-to-ignore, almost addictive",
+          "Playful, teasing, fun energy",
+          "Soft, warm, comfortable closeness",
+          "Chill, no-pressure connection"
+        ],
+        scores: [1.0, 0.8, 0.6, 0.4]
+      }
+    ]
+  }
+];
+
+const ENV_OPTIONS = [
+  { label: 'Same age cohort & same college', value: 0.3 },
+  { label: 'Same age cohort only', value: 0.2 },
+  { label: 'Neither applies', value: 0 }
+];
+
+/* ════════════════════════════════════════════
+   STATE
+════════════════════════════════════════════ */
+const answers = [
+  { sections: {}, env: null },  // Person X
+  { sections: {}, env: null }   // Person Y
+];
+
+let currentTab = 0;
+
+/* ════════════════════════════════════════════
+   RENDER
+════════════════════════════════════════════ */
+function renderPanel(personIdx) {
+  const container = document.getElementById(`panel${personIdx}`);
+  const personLabel = personIdx === 0 ? 'Person X' : 'Person Y';
+  const totalQ = SECTIONS.length * 3;
+  const answered = Object.values(answers[personIdx].sections)
+    .reduce((a, s) => a + Object.keys(s).filter(k => s[k] !== null).length, 0);
+  const envDone = answers[personIdx].env !== null ? 1 : 0;
+  const pct = Math.round(((answered + envDone) / (totalQ + 1)) * 100);
+
+  let html = `
+    <div class="person-name-tag">● ${personLabel}</div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+  `;
+
+  SECTIONS.forEach(section => {
+    html += `<div class="section-label">${section.id} — ${section.label}</div>`;
+    section.questions.forEach((q, qi) => {
+      const key = `${section.id}_${qi}`;
+      const sel = answers[personIdx].sections[section.id]?.[qi] ?? null;
+      const optLabels = ['A','B','C','D'];
+      html += `<div class="card">
+        <div class="q-text">${q.text}</div>
+        <div class="q-hint">→ ${q.hint}</div>
+        <div class="options">`;
+      q.options.forEach((opt, oi) => {
+        const isSel = sel === oi ? ' selected' : '';
+        html += `<div class="option${isSel}" onclick="selectAnswer(${personIdx},'${section.id}',${qi},${oi})">
+          <span class="option-key">${optLabels[oi]}</span>
+          <span class="option-text">${opt}</span>
+        </div>`;
+      });
+      html += `</div></div>`;
+    });
+  });
+
+  // Env factor
+  const envSel = answers[personIdx].env;
+  html += `
+    <div class="section-label">Environmental Boost (E<sub>env</sub>)</div>
+    <div class="env-card">
+      <h3>Shared environment</h3>
+      <p>Same age cohort + same college adds a boost. Select what applies to both people.</p>
+      <div class="env-options">
+  `;
+  ENV_OPTIONS.forEach((opt, oi) => {
+    const isSel = envSel === oi ? ' selected' : '';
+    html += `<div class="env-option${isSel}" onclick="selectEnv(${personIdx},${oi})">
+      <span class="env-dot"></span>${opt.label} <span style="margin-left:auto;font-weight:600;font-size:12px;opacity:0.7">+${opt.value}</span>
+    </div>`;
+  });
+  html += `</div></div>`;
+
+  // Button
+  const allDone = isComplete(personIdx);
+  const otherDone = isComplete(1 - personIdx);
+  if (allDone && otherDone) {
+    html += `<div class="calc-wrap"><button class="btn-calc" onclick="calculate()">Calculate Situationship Score →</button></div>`;
+  } else if (allDone) {
+    html += `<div class="calc-wrap"><button class="btn-calc" onclick="switchTab(${1 - personIdx})">Continue to ${personIdx === 0 ? 'Person Y' : 'Person X'} →</button></div>`;
+  } else {
+    html += `<div class="calc-wrap"><button class="btn-calc" disabled>Complete all questions to continue</button></div>`;
+  }
+
+  container.innerHTML = html;
+}
+
+function renderBoth() {
+  renderPanel(0);
+  renderPanel(1);
+}
+
+/* ════════════════════════════════════════════
+   INTERACTIONS
+════════════════════════════════════════════ */
+function selectAnswer(personIdx, sectionId, qIdx, optIdx) {
+  if (!answers[personIdx].sections[sectionId]) {
+    answers[personIdx].sections[sectionId] = {};
+  }
+  answers[personIdx].sections[sectionId][qIdx] = optIdx;
+  renderPanel(personIdx);
+}
+
+function selectEnv(personIdx, optIdx) {
+  answers[personIdx].env = optIdx;
+  renderPanel(personIdx);
+}
+
+function switchTab(idx) {
+  currentTab = idx;
+  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+  document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+  document.getElementById('results').classList.remove('show');
+}
+
+function isComplete(personIdx) {
+  const s = answers[personIdx].sections;
+  const allSectionsAnswered = SECTIONS.every(sec => {
+    const secAnswers = s[sec.id] || {};
+    return sec.questions.every((_, qi) => secAnswers[qi] !== undefined && secAnswers[qi] !== null);
+  });
+  return allSectionsAnswered && answers[personIdx].env !== null;
+}
+
+/* ════════════════════════════════════════════
+   SCORE COMPUTATION
+════════════════════════════════════════════ */
+function computeParam(personIdx, sectionId) {
+  const secData = SECTIONS.find(s => s.id === sectionId);
+  const personAnswers = answers[personIdx].sections[sectionId];
+  const weights = [0.40, 0.35, 0.25];
+  let score = 0;
+  secData.questions.forEach((q, qi) => {
+    const optIdx = personAnswers[qi];
+    score += weights[qi] * q.scores[optIdx];
+  });
+  return score;
+}
+
+// Compatibility between two people on a dimension:
+// Similarity = 1 - |score_x - score_y|  (symmetric, bounded [0,1])
+function dimCompat(px, py) {
+  return 1 - Math.abs(px - py);
+}
+
+function calculate() {
+  // Compute per-person raw scores for each dimension
+  const dims = ['E','I','C','A','L','G','V'];
+  const rawX = {}, rawY = {};
+  dims.forEach(d => {
+    rawX[d] = computeParam(0, d);
+    rawY[d] = computeParam(1, d);
+  });
+
+  // Compute compatibility scores per dimension
+  const compat = {};
+  dims.forEach(d => { compat[d] = dimCompat(rawX[d], rawY[d]); });
+
+  // E_env: same for both (shared environmental factor)
+  // We take the env selection from Person X (both should ideally match, but we use X's)
+  const envIdx = answers[0].env;
+  const Eenv = ENV_OPTIONS[envIdx].value;
+
+  // SS formula
+  const E = compat['E'], I = compat['I'], C = compat['C'];
+  const A = compat['A'], L = compat['L'], V = compat['V'], G = compat['G'];
+
+  const SS = (0.22 * E + 0.22 * I) + (0.12 * C + 0.10 * A) + (0.14 * L + Eenv) - (0.10 * V + 0.10 * G);
+
+  // Constraint check
+  const constraintOk = (V + G) < (E + I);
+
+  showResults(SS, compat, Eenv, constraintOk, rawX, rawY);
+}
+
+function scoreToLabel(ss) {
+  if (ss >= 0.80) return { label: 'High Compatibility', desc: 'Strong alignment across most dimensions. Relationship potential is high.', color: '#16a34a' };
+  if (ss >= 0.60) return { label: 'Moderate Compatibility', desc: 'Good foundation with some friction areas. Worth pursuing with awareness.', color: '#d97706' };
+  if (ss >= 0.40) return { label: 'Low Compatibility', desc: 'Significant gaps present. Requires intentional effort or may be unsustainable.', color: '#ea580c' };
+  return { label: 'Incompatible', desc: 'Fundamental misalignment. Constraint may also be violated.', color: '#dc2626' };
+}
+
+function barColor(val, isPenalty) {
+  if (isPenalty) return '#ef4444';
+  if (val >= 0.8) return '#16a34a';
+  if (val >= 0.6) return '#f59e0b';
+  return '#ef4444';
+}
+
+function showResults(SS, compat, Eenv, constraintOk, rawX, rawY) {
+  // Hide panels, show results
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+
+  const res = document.getElementById('results');
+  res.classList.add('show');
+
+  const interp = scoreToLabel(SS);
+  const ssDisplay = Math.min(SS, 1).toFixed(3);
+  const dimRows = [
+    { key: 'E', label: 'Emotional Alignment', weight: '+0.22', val: compat['E'] },
+    { key: 'I', label: 'Intimacy Compatibility', weight: '+0.22', val: compat['I'] },
+    { key: 'L', label: 'Lifestyle Alignment', weight: '+0.14', val: compat['L'] },
+    { key: 'C', label: 'Communication', weight: '+0.12', val: compat['C'] },
+    { key: 'A', label: 'Attachment Style', weight: '+0.10', val: compat['A'] },
+    { key: 'V', label: 'Values Alignment', weight: '−0.10', val: compat['V'], penalty: true },
+    { key: 'G', label: 'Growth & Ambition', weight: '−0.10', val: compat['G'], penalty: true },
+  ];
+
+  const constraintHTML = constraintOk
+    ? `<div class="constraint-flag">✓ Constraint satisfied — (V + G) &lt; (E + I)</div>`
+    : `<div class="constraint-flag fail">⚠ Constraint violated — Values & ambition misalignment outweighs emotional & intimacy alignment. Score flagged as invalid.</div>`;
+
+  let breakdownHTML = dimRows.map(row => {
+    const pct = Math.round(row.val * 100);
+    const color = barColor(row.val, row.penalty);
+    const valClass = row.penalty ? ' brow-penalty' : '';
+    return `<div class="breakdown-row">
+      <div>
+        <div class="brow-label">${row.label}</div>
+        <div class="brow-dim">${row.weight} · compat = ${row.val.toFixed(3)}</div>
+      </div>
+      <div class="brow-bar-wrap"><div class="brow-bar" style="width:${pct}%;background:${color}"></div></div>
+      <div class="brow-val${valClass}">${pct}%</div>
+    </div>`;
+  }).join('');
+
+  // Eenv row
+  breakdownHTML += `<div class="breakdown-row">
+    <div>
+      <div class="brow-label">Environmental Boost</div>
+      <div class="brow-dim">E<sub>env</sub> direct add</div>
+    </div>
+    <div class="brow-bar-wrap"><div class="brow-bar" style="width:${Math.round(Eenv*100)}%;background:#3b82f6"></div></div>
+    <div class="brow-val">+${Eenv.toFixed(1)}</div>
+  </div>`;
+
+  res.innerHTML = `
+    <div class="result-header">
+      <div class="result-persons">Person X &nbsp;✕&nbsp; Person Y</div>
+      <div class="score-display" style="color:${interp.color}">${ssDisplay}</div>
+      <div class="score-label">${interp.label}</div>
+      <div class="score-desc">${interp.desc}</div>
+    </div>
+    ${constraintHTML}
+    <div class="breakdown">
+      <div class="breakdown-title">Dimension Breakdown</div>
+      ${breakdownHTML}
+    </div>
+    <button class="reset-btn" onclick="resetAll()">Start over</button>
+  `;
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetAll() {
+  answers[0] = { sections: {}, env: null };
+  answers[1] = { sections: {}, env: null };
+  document.getElementById('results').classList.remove('show');
+  renderBoth();
+  switchTab(0);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════ */
+renderBoth();
+</script>
+</body>
+</html>
